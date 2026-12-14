@@ -141,8 +141,8 @@ class _ConnectionDialogState extends State<ConnectionDialog> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Where the Docker Engine API is reachable. The app only '
-                  'reads state; it never starts, stops or removes anything.',
+                  'Where the Docker Engine API is reachable. Sysdeck will list '
+                  'and manage the containers, images and volumes on this host.',
                   style: context.text.bodySmall?.copyWith(
                     color: context.scheme.onSurfaceVariant,
                   ),

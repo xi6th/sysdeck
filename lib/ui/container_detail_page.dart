@@ -593,20 +593,25 @@ class _Disclosure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-      child: ExpansionTile(
-        tilePadding: EdgeInsets.zero,
-        childrenPadding: EdgeInsets.zero,
-        dense: true,
-        title: Text(
-          '${title.toUpperCase()}  ·  $count',
-          style: context.text.labelSmall?.copyWith(
-            color: context.scheme.onSurfaceVariant,
-            letterSpacing: 0.8,
+    // The page sits on a painted backdrop; the tile needs its own Material or
+    // its ripple is hidden behind it.
+    return Material(
+      type: MaterialType.transparency,
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          childrenPadding: EdgeInsets.zero,
+          dense: true,
+          title: Text(
+            '${title.toUpperCase()}  ·  $count',
+            style: context.text.labelSmall?.copyWith(
+              color: context.scheme.onSurfaceVariant,
+              letterSpacing: 0.8,
+            ),
           ),
+          children: [child],
         ),
-        children: [child],
       ),
     );
   }
