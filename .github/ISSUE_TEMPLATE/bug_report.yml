@@ -1,0 +1,42 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what did you see instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open Images\n2. Click Prune\n3. ..."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Sysdeck version
+      placeholder: "1.0.0 (.deb) or commit hash"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS and desktop
+      placeholder: "Debian 13, GNOME on Wayland"
+    validations:
+      required: true
+  - type: input
+    id: docker
+    attributes:
+      label: How Docker is reached
+      placeholder: "Local socket, rootless, Docker Desktop, remote TCP+TLS"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Remove tokens, usernames and hostnames first.

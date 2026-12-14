@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Sysdeck">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1B1F27"/>
+      <stop offset="1" stop-color="#0A0C10"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#tile)"/>
+  <rect x=".5" y=".5" width="63" height="63" rx="14.5" fill="none" stroke="#fff" stroke-opacity=".1"/>
+  <rect x="13.50" y="13.50" width="37.00" height="37.00" rx="11.10" fill="none" stroke="#0A6F8A" stroke-width="1.7" transform="rotate(0.0 32 32)"/>
+  <rect x="16.10" y="16.10" width="31.80" height="31.80" rx="9.54" fill="none" stroke="#0E93B3" stroke-width="1.7" transform="rotate(12.0 32 32)"/>
+  <rect x="18.70" y="18.70" width="26.60" height="26.60" rx="7.98" fill="none" stroke="#2DB9D4" stroke-width="1.7" transform="rotate(24.0 32 32)"/>
+  <rect x="21.30" y="21.30" width="21.40" height="21.40" rx="6.42" fill="none" stroke="#86DCEB" stroke-width="1.7" transform="rotate(36.0 32 32)"/>
+  <rect x="23.90" y="23.90" width="16.20" height="16.20" rx="4.86" fill="none" stroke="#D2F3F9" stroke-width="1.7" transform="rotate(48.0 32 32)"/>
+  <rect x="26.50" y="26.50" width="11.00" height="11.00" rx="3.30" fill="none" stroke="#FFFFFF" stroke-width="1.7" transform="rotate(60.0 32 32)"/>
+  <circle cx="32" cy="32" r="3" fill="#4CE3A0"/>
+</svg>
