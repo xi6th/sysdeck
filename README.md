@@ -11,7 +11,19 @@
 </p>
 
 <p align="center">
-  Flutter 3.44 · Dart ^3.12.2 · Material 3 · Bloc · Linux first
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-2dd4bf"></a>
+  <img alt="Platform: Linux" src="https://img.shields.io/badge/platform-Linux-0f766e">
+  <img alt="Built with Flutter" src="https://img.shields.io/badge/built%20with-Flutter-02569B">
+  <a href="https://github.com/xi6th/sysdeck/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/xi6th/sysdeck/actions/workflows/ci.yml/badge.svg"></a>
+</p>
+
+<p align="center">
+  <strong>Free and open-source software for Linux</strong>, released under the MIT licence.<br>
+  Flutter 3.44 · Dart ^3.12.2 · Material 3 · Bloc
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/dashboard-dark.png" alt="Sysdeck dashboard in the dark theme: fleet CPU chart, container table with health and live usage, and the sidebar" width="860">
 </p>
 
 > Sysdeck is an independent project. It is not affiliated with, or endorsed by,
@@ -55,6 +67,18 @@ Sysdeck puts two jobs in one window:
 
 It is built for people who keep a terminal open next to `docker ps` and `htop`
 and would like one calm, fast place to see both.
+
+Sysdeck is free, open-source software built **for Linux**. The Docker half also
+runs on macOS and over TCP elsewhere, but the computer pages, the browser sign-in
+and the installable package are Linux only. See [Platform support](#platform-support).
+
+### Screenshots
+
+| Dark | Light |
+| --- | --- |
+| ![Dashboard, dark theme](docs/screenshots/dashboard-dark.png) | ![Dashboard, light theme](docs/screenshots/dashboard-light.png) |
+
+The screenshots show sample containers, not a real machine.
 
 ### Design direction
 
@@ -373,6 +397,7 @@ lib/
 assets/
   fonts/                  Geist, Geist Mono
   logo/                   SVG and PNG logo sizes
+docs/screenshots/         README images (sample data)
 test/                     unit, cubit and widget tests (26 files)
 tool/package_deb.sh       builds the .deb from the Linux release bundle
 linux/ macos/ windows/ android/ ios/ web/   Flutter platform folders
@@ -513,8 +538,6 @@ not available there; see [Platform support](#platform-support).
   opens on your repositories (signed in) or official images.
 - **The packaged build targets amd64 Debian and Ubuntu.** Other formats (rpm,
   AppImage, Flatpak) are not produced.
-- **Screenshots are not in this README** because the project has no CI to
-  regenerate them.
 
 ## Contributing
 

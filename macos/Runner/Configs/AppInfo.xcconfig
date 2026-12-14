@@ -8,7 +8,7 @@
 PRODUCT_NAME = systems
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.example.systems
+PRODUCT_BUNDLE_IDENTIFIER = io.github.xi6th.sysdeck
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 com.example. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 The Sysdeck authors. MIT licence.

@@ -38,7 +38,7 @@ GenericName=System and container dashboard
 Categories=Development;
 Keywords=docker;containers;images;compose;monitor;
 StartupNotify=true
-StartupWMClass=systems
+StartupWMClass=io.github.xi6th.sysdeck
 DESK
 
 # Runtime packages: the shared libraries the app links directly (readelf
