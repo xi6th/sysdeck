@@ -408,7 +408,7 @@ dist/                     build output (the .deb)
 
 ### Requirements
 
-- Flutter 3.44 or newer on the stable channel (Dart SDK `^3.12.2`).
+- Flutter 3.44.6 (Dart SDK `^3.12.2`), the version CI uses. Newer releases deprecate `package:flutter/material.dart` and make `flutter analyze` report notices.
 - For Linux desktop builds: `clang`, `cmake`, `ninja-build`, `pkg-config`,
   `libgtk-3-dev` and `liblzma-dev`. `flutter doctor` lists what is missing.
 - To exercise everything: a running Docker daemon, the `docker` CLI, and
