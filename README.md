@@ -35,22 +35,23 @@
 
 1. [What it is](#what-it-is)
 2. [Features](#features)
-3. [Install](#install)
-4. [Quick start](#quick-start)
-5. [Connecting to Docker](#connecting-to-docker)
-6. [Signing in to Docker Hub](#signing-in-to-docker-hub)
-7. [Using the app](#using-the-app)
-8. [Platform support](#platform-support)
-9. [Privacy and safety](#privacy-and-safety)
-10. [Architecture](#architecture)
-11. [Project layout](#project-layout)
-12. [Development](#development)
-13. [Testing](#testing)
-14. [Building and packaging](#building-and-packaging)
-15. [Troubleshooting](#troubleshooting)
-16. [Known limitations](#known-limitations)
-17. [Contributing](#contributing)
-18. [Licence](#licence)
+3. [Prerequisites](#prerequisites)
+4. [Installing Docker](#installing-docker)
+5. [Install Sysdeck](#install-sysdeck)
+6. [Connecting to Docker](#connecting-to-docker)
+7. [Signing in to Docker Hub](#signing-in-to-docker-hub)
+8. [Using the app](#using-the-app)
+9. [Platform support](#platform-support)
+10. [Privacy and safety](#privacy-and-safety)
+11. [Architecture](#architecture)
+12. [Project layout](#project-layout)
+13. [Development](#development)
+14. [Testing](#testing)
+15. [Building and packaging](#building-and-packaging)
+16. [Troubleshooting](#troubleshooting)
+17. [Known limitations](#known-limitations)
+18. [Contributing](#contributing)
+19. [Licence](#licence)
 
 ---
 
@@ -127,46 +128,278 @@ The interface is a dense, quiet control deck rather than a marketing dashboard.
 | **Security** | A read-only checklist: firewall, program confinement (AppArmor or SELinux), Secure Boot, disk encryption, address randomisation (ASLR), kernel address hiding, process inspection (ptrace), SYN flood protection, pending software updates and whether a restart is needed. A check that cannot run is reported as unknown, never as a failure. |
 | **Logs** | The system journal with severity, unit and process, a search box, and an analysis that groups repeated messages. Shows what to run when the account cannot read the whole journal. |
 
-## Install
+## Prerequisites
 
-### From the Debian package
+What Sysdeck needs to run, and what it needs from your machine. Building from
+source needs more: see [Development](#development).
 
-The package installs to `/opt/sysdeck`, adds a `sysdeck` command and a menu
-entry, ships `md5sums` for `debsums`, and refreshes the menu and icon caches.
+**To run Sysdeck itself**
+
+- A Linux desktop on x86-64 (amd64) with a graphical session, X11 or Wayland.
+  No Flutter or Dart install is needed to run a release build.
+- glibc 2.34 or newer (Debian 12, Ubuntu 22.04 or newer). The `.deb` as built
+  here depends on `t64` library names, so it installs on **Debian 13 or
+  Ubuntu 24.04 and newer**. On older releases, build it yourself.
+- GTK 3 and its libraries: `libgtk-3-0`, `libglib2.0-0`, `libcairo2`,
+  `libpango-1.0-0`, `libharfbuzz0b`, `libatk1.0-0`, `libgdk-pixbuf-2.0-0`,
+  `libfontconfig1`, `libepoxy0`, `zlib1g`. Installing the `.deb` with `apt`
+  pulls these in; a plain `dpkg -i` does not, so follow it with
+  `sudo apt -f install`.
+- OpenGL. Flutter draws with it, so a working GPU driver or Mesa is needed
+  (software rendering also works, just slower).
+- About 30 MB of disk space (it installs to `/opt/sysdeck`).
+- Network access only to what you point it at: your Docker daemon, Docker Hub
+  and your registry.
+
+**To manage Docker**
+
+- A Docker Engine you can reach. Sysdeck talks to its API, so install Docker
+  first: see [Installing Docker](#installing-docker).
+- Permission to use it. On Linux that usually means your user is in the
+  `docker` group (`sudo usermod -aG docker "$USER"`, then sign out and in), or
+  you connect over TCP with TLS or an SSH tunnel. See
+  [Connecting to Docker](#connecting-to-docker).
+
+**Optional.** Without these, only the feature named is unavailable.
+
+| Tool | Needed for |
+| --- | --- |
+| `docker` CLI | Docker Hub browser sign-in (`docker login`), Build, MCP Toolkit |
+| `docker compose` plugin | Compose Up and Down (Start, Stop and Restart need nothing extra) |
+| `docker mcp` plugin | The MCP Toolkit page |
+| `kubectl` | The Kubernetes panel in Settings |
+| `journalctl` access | The full system journal. Add your user to `adm` or `systemd-journal` |
+| `util-linux` (`lsblk`, `script`) | Disk partitions and the browser sign-in code |
+| `xdg-open` | Revealing a folder in your file manager |
+| `ufw`, `mokutil`, AppArmor or SELinux tools | The matching Security checks (shown as unknown if absent) |
+
+Compose Up and the other CLI-backed actions also need a local socket, so they
+are not offered for TLS or remote hosts.
+
+## Installing Docker
+
+Sysdeck manages a Docker Engine; it does not include one. Skip this section if
+`docker version` already prints both a **Client** and a **Server**.
+
+These steps are for Debian and Ubuntu, which the `.deb` targets. For other
+distributions, follow
+[Docker's install guide](https://docs.docker.com/engine/install/).
+
+### Option 1: Docker's own packages (recommended)
+
+This gives you a current Engine, the `docker` CLI and the Compose plugin, which
+Sysdeck uses for Compose Up and Down.
 
 ```sh
-sudo apt install ./dist/sysdeck_1.0.0_amd64.deb
-# or
-sudo dpkg -i dist/sysdeck_1.0.0_amd64.deb
+# 1. Remove old or unofficial packages, if any
+sudo apt remove docker.io docker-doc docker-compose podman-docker containerd runc
+
+# 2. Add Docker's signing key and package source
+sudo apt update
+sudo apt install ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] \
+https://download.docker.com/linux/debian $(. /etc/os-release && echo "$VERSION_CODENAME") stable" \
+  | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+# 3. Install
+sudo apt update
+sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 ```
 
-Then start **Sysdeck** from the application menu, or run `sysdeck`.
+**On Ubuntu**, use `ubuntu` in place of `debian` in the key URL and the source
+line (`.../linux/ubuntu/gpg` and `.../linux/ubuntu`), and
+`$UBUNTU_CODENAME` in place of `$VERSION_CODENAME` if your release sets it
+(derivatives such as Linux Mint do).
 
-To use Docker, your user must be able to read the Docker socket. On Linux that
-usually means being in the `docker` group, followed by signing out and back in:
+### Option 2: your distribution's package
+
+Simpler, but usually older, and it has no Compose plugin:
+
+```sh
+sudo apt install docker.io
+```
+
+### After installing
+
+**1. Make sure the daemon runs and starts at boot.** The packages normally do
+this already:
+
+```sh
+sudo systemctl enable --now docker
+systemctl is-active docker        # prints: active
+```
+
+**2. Let your user use it without `sudo`.** Sysdeck reads the Docker socket as
+you, so this matters:
 
 ```sh
 sudo usermod -aG docker "$USER"
 ```
 
-Remove it with `sudo apt remove sysdeck`. It replaces the earlier
-`docker-monitor` package if that is installed.
+Sign out and back in (or run `newgrp docker` in one terminal) so the group
+applies.
 
-### From source
+> Members of the `docker` group can start containers that mount the whole
+> filesystem, which is the same as root access. Only add users you trust. If
+> that is a worry, use [rootless Docker](https://docs.docker.com/engine/security/rootless/)
+> and point Sysdeck at its socket (`$XDG_RUNTIME_DIR/docker.sock`).
 
-See [Development](#development) and [Building and packaging](#building-and-packaging).
-
-## Quick start
+**3. Check it works:**
 
 ```sh
-cd path/to/sysdeck
+docker version                    # shows Client and Server
+docker run --rm hello-world       # pulls a tiny image and prints a greeting
+docker compose version            # only if you installed the Compose plugin
+```
+
+**4. Open Sysdeck.** The header says **Live** and the dashboard lists your
+containers. If it cannot connect, see
+[Connecting to Docker](#connecting-to-docker).
+
+### Docker Desktop, Colima and other engines
+
+Sysdeck works with any engine that exposes the Docker API. They keep their socket
+elsewhere, so set it in **Settings → Docker host** and press **Test connection**.
+Docker Desktop for Linux uses `~/.docker/desktop/docker.sock`. Run
+`docker context ls` to see the endpoint the CLI uses.
+
+### Uninstall
+
+```sh
+sudo apt purge docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+
+Your images, containers and volumes stay in `/var/lib/docker` until you delete
+that folder yourself.
+
+## Install Sysdeck
+
+There is no published release yet, so you either get the `.deb` from a CI run
+or build it, or you run the app from the source. Check
+[Prerequisites](#prerequisites) first.
+
+### Option 1: install the `.deb`
+
+For Debian 13, Ubuntu 24.04 and newer. The package installs to `/opt/sysdeck`,
+adds a `sysdeck` command and a menu entry, ships `md5sums` for `debsums`, and
+refreshes the menu and icon caches. It needs no extra privileges at run time.
+
+**1. Get the package**
+
+- **From CI:** open the latest successful run under
+  [Actions](https://github.com/xi6th/sysdeck/actions) and download the
+  `sysdeck-deb` artifact. Unzip it to get `sysdeck_1.0.0_amd64.deb`. (You need
+  to be signed in to GitHub to download artifacts.)
+- **Or build it yourself:** follow Option 2 up to step 4, then run
+  `flutter build linux --release && bash tool/package_deb.sh`. The package is
+  written to `dist/`.
+
+**2. Install it.** `apt` installs the libraries Sysdeck depends on as well:
+
+```sh
+sudo apt install ./sysdeck_1.0.0_amd64.deb
+```
+
+`sudo dpkg -i` also works, but it does not fetch dependencies. If it complains,
+run `sudo apt -f install`.
+
+**3. Let your user talk to Docker.** Skip this if `docker ps` already works
+without `sudo`.
+
+```sh
+sudo usermod -aG docker "$USER"
+```
+
+Then sign out and back in, so the new group applies.
+
+**4. Start it.** Open **Sysdeck** from the application menu, or run:
+
+```sh
+sysdeck
+```
+
+**5. Check it worked.** The top left should say **Live** and the dashboard
+should fill in within a few seconds. If a connection dialog opens instead, see
+[Connecting to Docker](#connecting-to-docker). Other problems are in
+[Troubleshooting](#troubleshooting).
+
+**Verify, update, remove**
+
+```sh
+dpkg -L sysdeck                 # what was installed
+debsums sysdeck                 # check files against the shipped md5sums
+sudo apt install ./sysdeck_<newer>.deb   # update: install the newer package
+sudo apt remove sysdeck         # remove
+```
+
+The package replaces the earlier `docker-monitor` package if that is installed.
+
+### Option 2: run it from the source
+
+Use this on any distribution, or to work on the code.
+
+**1. Install the system packages.** On Debian and Ubuntu:
+
+```sh
+sudo apt update
+sudo apt install git curl unzip xz-utils clang cmake ninja-build pkg-config \
+  libgtk-3-dev liblzma-dev
+```
+
+**2. Install Flutter 3.44.6.** CI pins this version. Newer releases deprecate
+`package:flutter/material.dart` and make `flutter analyze` report notices.
+
+```sh
+git clone --depth 1 -b 3.44.6 https://github.com/flutter/flutter.git ~/development/flutter
+export PATH="$HOME/development/flutter/bin:$PATH"   # add this line to ~/.bashrc too
+flutter config --enable-linux-desktop
+flutter doctor
+```
+
+`flutter doctor` should show a tick next to **Linux toolchain**. If it lists
+something missing, install it and run it again.
+
+**3. Get the code.**
+
+```sh
+git clone https://github.com/xi6th/sysdeck.git
+cd sysdeck
+```
+
+**4. Fetch the packages.**
+
+```sh
 flutter pub get
+```
+
+**5. Run it.**
+
+```sh
 flutter run -d linux
 ```
 
-On first start the app tries the local Docker socket. If it is reachable, the
-dashboard fills in within a few seconds. If not, the connection dialog opens so
-you can pick a socket path or a remote host.
+The first build takes a few minutes. After that, save a file and press `r` in
+the terminal for hot reload.
+
+**6. Or build a release.** This gives a faster, standalone app:
+
+```sh
+flutter build linux --release
+build/linux/x64/release/bundle/systems
+```
+
+To turn that into a `.deb` (it needs `dpkg-deb` and `binutils`, both normally
+present on Debian and Ubuntu):
+
+```sh
+bash tool/package_deb.sh        # writes dist/sysdeck_<version>_amd64.deb
+```
+
+Then install it as in Option 1. Before sending a change, run `flutter analyze`
+and `flutter test`; see [Testing](#testing).
 
 ## Connecting to Docker
 
