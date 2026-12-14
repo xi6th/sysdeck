@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:systems/state/hub_cubit.dart';
 import 'package:systems/app.dart';
+import 'package:systems/data/cli_runner.dart' show CliResult;
 import 'package:systems/data/docker_exception.dart';
 import 'package:systems/models/docker_models.dart';
 import 'package:systems/models/endpoint.dart';
@@ -58,6 +59,9 @@ void main() {
         initialEndpoint: const DockerEndpoint.socket(),
         interval: const Duration(seconds: 30),
         hubApi: hub,
+        // Never the machine's real kubectl: a slow one leaves a timer behind.
+        kubectl: (_) async =>
+            const CliResult(127, '', 'kubectl was not found.'),
       ),
     );
     await settle(t);
