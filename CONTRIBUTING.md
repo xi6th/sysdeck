@@ -24,7 +24,9 @@ flutter pub get
 flutter run -d linux
 ```
 
-You need Flutter 3.44+ (Dart `^3.12.2`). See the README's
+You need Flutter 3.44.6 (Dart `^3.12.2`), the version CI uses. Newer Flutter
+releases deprecate `package:flutter/material.dart`, so analyze may report
+extra notices until the project moves to the new import. See the README's
 [Development](README.md#development) section for Linux build packages. A running
 Docker daemon is useful but not required: the test suite uses fakes.
 
