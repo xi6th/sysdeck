@@ -77,8 +77,14 @@ A maintainer will review, may ask for changes, and merges once CI is green.
 
 ## Releasing (maintainers)
 
+Releases are built and published by `.github/workflows/release.yml` when a
+`vX.Y.Z` tag is pushed. It checks that the tag matches `pubspec.yaml`, runs
+analyze and the tests, builds the `.deb`, and publishes it with a `SHA256SUMS`
+file and the matching `CHANGELOG.md` section as the release notes.
+
 1. Move the **Unreleased** notes in `CHANGELOG.md` under the new version.
-2. Bump `version:` in `pubspec.yaml`.
-3. `flutter build linux --release && bash tool/package_deb.sh`.
-4. Install the `.deb` on a clean machine and smoke-test it.
-5. Tag `vX.Y.Z` and attach `dist/sysdeck_X.Y.Z_amd64.deb`.
+2. Bump `version:` in `pubspec.yaml` and commit both.
+3. Optionally build the `.deb` yourself (`flutter build linux --release &&
+   bash tool/package_deb.sh`) and smoke-test it on a clean machine.
+4. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+5. Check the Releases page for the `.deb` and `SHA256SUMS`.

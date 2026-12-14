@@ -277,9 +277,9 @@ that folder yourself.
 
 ## Install Sysdeck
 
-There is no published release yet, so you either get the `.deb` from a CI run
-or build it, or you run the app from the source. Check
-[Prerequisites](#prerequisites) first.
+Get the `.deb` from the
+[Releases page](https://github.com/xi6th/sysdeck/releases), or run the app from
+the source. Check [Prerequisites](#prerequisites) first.
 
 ### Option 1: install the `.deb`
 
@@ -287,15 +287,20 @@ For Debian 13, Ubuntu 24.04 and newer. The package installs to `/opt/sysdeck`,
 adds a `sysdeck` command and a menu entry, ships `md5sums` for `debsums`, and
 refreshes the menu and icon caches. It needs no extra privileges at run time.
 
-**1. Get the package**
+**1. Get the package.** Every release on the
+[Releases page](https://github.com/xi6th/sysdeck/releases) has the `.deb` and a
+`SHA256SUMS` file. Download both, then check the file is intact:
 
-- **From CI:** open the latest successful run under
-  [Actions](https://github.com/xi6th/sysdeck/actions) and download the
-  `sysdeck-deb` artifact. Unzip it to get `sysdeck_1.0.0_amd64.deb`. (You need
-  to be signed in to GitHub to download artifacts.)
-- **Or build it yourself:** follow Option 2 up to step 4, then run
-  `flutter build linux --release && bash tool/package_deb.sh`. The package is
-  written to `dist/`.
+```sh
+sha256sum -c --ignore-missing SHA256SUMS
+```
+
+It should print `sysdeck_<version>_amd64.deb: OK`. If you would rather build it
+yourself, follow Option 2 up to step 4, then run
+`flutter build linux --release && bash tool/package_deb.sh`. The package is
+written to `dist/`. Every commit on `main` also builds one, kept as the
+`sysdeck-deb` artifact of its
+[CI run](https://github.com/xi6th/sysdeck/actions) (GitHub sign-in needed).
 
 **2. Install it.** `apt` installs the libraries Sysdeck depends on as well:
 
