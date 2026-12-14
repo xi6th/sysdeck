@@ -1,7 +1,12 @@
 name: Release
 
-# Push a tag such as v1.0.0 to build the Debian package and publish it, with a
-# checksum, on the repository's Releases page.
+# Push a tag to build the Debian package and publish it, with a checksum, on the
+# repository's Releases page.
+#
+#   v1.2.0          stable: becomes the "Latest" release
+#   v1.2.0-rc.1     release candidate  } marked "Pre-release", never "Latest"
+#   v1.2.0-beta.1   beta               }
+#   v1.2.0-alpha.1  alpha              }
 on:
   push:
     tags: ['v*.*.*']
@@ -15,10 +20,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Tag must match pubspec.yaml
+      - name: Tag must be a known channel and match pubspec.yaml
         run: |
           tag="${GITHUB_REF_NAME#v}"
-          version=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)
+          if ! [[ "$tag" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]]; then
+            echo "Tag $GITHUB_REF_NAME must look like v1.2.0 or v1.2.0-beta.1 (alpha, beta or rc)" >&2
+            exit 1
+          fi
+          version=$(sed -n 's/^version: *\([^+ ]*\).*/\1/p' pubspec.yaml)
           if [ "$tag" != "$version" ]; then
             echo "Tag v$tag does not match pubspec.yaml version $version" >&2
             exit 1
@@ -56,7 +65,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # A hyphen means a pre-release (alpha, beta or rc).
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            channel=(--prerelease --latest=false)
+          else
+            channel=(--latest)
+          fi
           gh release create "$GITHUB_REF_NAME" dist/*.deb dist/SHA256SUMS \
             --title "Sysdeck $GITHUB_REF_NAME" \
             --notes-file notes.md \
-            --verify-tag
+            --verify-tag \
+            "${channel[@]}"

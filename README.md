@@ -38,20 +38,21 @@
 3. [Prerequisites](#prerequisites)
 4. [Installing Docker](#installing-docker)
 5. [Install Sysdeck](#install-sysdeck)
-6. [Connecting to Docker](#connecting-to-docker)
-7. [Signing in to Docker Hub](#signing-in-to-docker-hub)
-8. [Using the app](#using-the-app)
-9. [Platform support](#platform-support)
-10. [Privacy and safety](#privacy-and-safety)
-11. [Architecture](#architecture)
-12. [Project layout](#project-layout)
-13. [Development](#development)
-14. [Testing](#testing)
-15. [Building and packaging](#building-and-packaging)
-16. [Troubleshooting](#troubleshooting)
-17. [Known limitations](#known-limitations)
-18. [Contributing](#contributing)
-19. [Licence](#licence)
+6. [Versions and channels](#versions-and-channels)
+7. [Connecting to Docker](#connecting-to-docker)
+8. [Signing in to Docker Hub](#signing-in-to-docker-hub)
+9. [Using the app](#using-the-app)
+10. [Platform support](#platform-support)
+11. [Privacy and safety](#privacy-and-safety)
+12. [Architecture](#architecture)
+13. [Project layout](#project-layout)
+14. [Development](#development)
+15. [Testing](#testing)
+16. [Building and packaging](#building-and-packaging)
+17. [Troubleshooting](#troubleshooting)
+18. [Known limitations](#known-limitations)
+19. [Contributing](#contributing)
+20. [Licence](#licence)
 
 ---
 
@@ -289,7 +290,10 @@ refreshes the menu and icon caches. It needs no extra privileges at run time.
 
 **1. Get the package.** Every release on the
 [Releases page](https://github.com/xi6th/sysdeck/releases) has the `.deb` and a
-`SHA256SUMS` file. Download both, then check the file is intact:
+`SHA256SUMS` file. Take the one marked **Latest** for a stable release; betas
+and release candidates are marked **Pre-release** (see
+[Versions and channels](#versions-and-channels)). Download both files, then
+check the package is intact:
 
 ```sh
 sha256sum -c --ignore-missing SHA256SUMS
@@ -405,6 +409,45 @@ bash tool/package_deb.sh        # writes dist/sysdeck_<version>_amd64.deb
 
 Then install it as in Option 1. Before sending a change, run `flutter analyze`
 and `flutter test`; see [Testing](#testing).
+
+## Versions and channels
+
+Sysdeck uses [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
+
+- **Major**: a change that breaks something you rely on, such as saved
+  settings or connections that no longer load.
+- **Minor**: a new feature that keeps everything working.
+- **Patch**: a bug fix.
+
+Each release is on one of four channels, named by the text after the hyphen:
+
+| Channel | Version looks like | Who it is for | On GitHub |
+| --- | --- | --- | --- |
+| **Stable** | `1.2.0` | Everyone. Tested and ready for daily use. | The **Latest** release |
+| **Release candidate** | `1.2.0-rc.1` | People who want to help check the final build. Expect no new features. | Marked **Pre-release** |
+| **Beta** | `1.2.0-beta.1` | Early adopters. Feature complete, but may have bugs. | Marked **Pre-release** |
+| **Alpha** | `1.2.0-alpha.1` | Testers of unfinished work. Expect rough edges. | Marked **Pre-release** |
+
+A version moves up the list: `1.2.0-alpha.1`, then `-beta.1`, then `-rc.1`, then
+`1.2.0`. Only stable releases are shown as **Latest** and are what
+`https://github.com/xi6th/sysdeck/releases/latest` opens. Pre-releases are on the
+[Releases page](https://github.com/xi6th/sysdeck/releases) under their own
+badge.
+
+- **Which one do I install?** Stable, unless you want to help test.
+- **Which version am I running?** Open **Settings → About**. It shows the
+  version and its channel. A build from source without a release version says
+  `dev`.
+- **Upgrading.** The `.deb` orders them correctly: installing `1.2.0` over
+  `1.2.0~beta.1` upgrades it, and `apt` never "upgrades" a stable release to an
+  older beta. (In the package version a hyphen becomes `~`, which is how Debian
+  sorts pre-releases before the final release.)
+- **Every commit.** Builds of `main` that are not releases are kept for a while
+  as `sysdeck-deb` artifacts on the
+  [CI runs](https://github.com/xi6th/sysdeck/actions). They carry the version in
+  `pubspec.yaml` and are for development, not for general use.
+
+Changes for each version are in the [changelog](CHANGELOG.md).
 
 ## Connecting to Docker
 
@@ -667,6 +710,7 @@ flutter build linux --release   # release bundle
 | Package | Why |
 | --- | --- |
 | `flutter_bloc` | Cubits and `BlocBuilder` |
+| `package_info_plus` | Reads the app's own version for Settings → About |
 | `shared_preferences` | Remember theme, refresh interval, history and the Docker host |
 | `url_launcher` | Open Docker Hub and the browser sign-in page |
 | `xterm` | The terminal emulator widget |

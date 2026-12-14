@@ -2,9 +2,19 @@
 
 All notable changes are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
-[Semantic Versioning](https://semver.org/).
+[Semantic Versioning](https://semver.org/). Pre-releases carry a suffix
+(`1.2.0-alpha.1`, `-beta.1`, `-rc.1`); see *Versions and channels* in the README.
+Each release has its own heading, such as `## [1.2.0-beta.1]`, which becomes
+that GitHub release's notes.
 
 ## [Unreleased]
+
+### Added
+- **Settings → About** shows the version and its release channel.
+- Release channels: stable, release candidate (`-rc`), beta and alpha. Tags
+  such as `v1.2.0-beta.1` publish a GitHub **Pre-release**; only stable tags
+  become **Latest**. The `.deb` sorts pre-releases before the final release.
+- `.deb` packages and a `SHA256SUMS` file are published on GitHub Releases.
 
 ## [1.0.0]
 

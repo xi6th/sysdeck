@@ -77,14 +77,34 @@ A maintainer will review, may ask for changes, and merges once CI is green.
 
 ## Releasing (maintainers)
 
-Releases are built and published by `.github/workflows/release.yml` when a
-`vX.Y.Z` tag is pushed. It checks that the tag matches `pubspec.yaml`, runs
-analyze and the tests, builds the `.deb`, and publishes it with a `SHA256SUMS`
-file and the matching `CHANGELOG.md` section as the release notes.
+Releases are built and published by `.github/workflows/release.yml` when a tag
+is pushed. It checks that the tag matches `pubspec.yaml`, runs analyze and the
+tests, builds the `.deb`, and publishes it with a `SHA256SUMS` file and the
+matching `CHANGELOG.md` section as the release notes.
 
-1. Move the **Unreleased** notes in `CHANGELOG.md` under the new version.
-2. Bump `version:` in `pubspec.yaml` and commit both.
+**Choose the version and channel**
+
+| Tag | `version:` in `pubspec.yaml` | GitHub |
+| --- | --- | --- |
+| `v1.2.0-alpha.1` | `1.2.0-alpha.1+1` | Pre-release |
+| `v1.2.0-beta.1` | `1.2.0-beta.1+1` | Pre-release |
+| `v1.2.0-rc.1` | `1.2.0-rc.1+1` | Pre-release |
+| `v1.2.0` | `1.2.0+1` | Latest |
+
+Bump **major** for breaking changes (saved settings or connections that stop
+loading), **minor** for new features, **patch** for fixes. Any other suffix is
+refused by the workflow and by `tool/package_deb.sh`.
+
+**Steps**
+
+1. Add a `## [1.2.0-beta.1]` heading to `CHANGELOG.md` with the notes (move them
+   out of **Unreleased**). A stable release can summarise its betas.
+2. Set `version:` in `pubspec.yaml` and commit both.
 3. Optionally build the `.deb` yourself (`flutter build linux --release &&
    bash tool/package_deb.sh`) and smoke-test it on a clean machine.
-4. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
-5. Check the Releases page for the `.deb` and `SHA256SUMS`.
+4. Tag and push: `git tag v1.2.0-beta.1 && git push origin v1.2.0-beta.1`.
+5. Check the Releases page: the `.deb`, `SHA256SUMS`, and the right badge
+   (Pre-release or Latest).
+
+A release cannot be moved: if something is wrong, ship the next number
+(`-beta.2`, or a patch) rather than re-tagging.

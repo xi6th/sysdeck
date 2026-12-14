@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart';
 
 import '../../models/app_settings.dart';
+import '../../models/app_version.dart';
 import '../../data/cli_runner.dart' show composeCliSupported;
 import '../../models/docker_models.dart';
 import '../../models/kube.dart';
@@ -13,6 +14,7 @@ import '../../state/monitor_cubit.dart';
 import '../../state/settings_cubit.dart';
 import '../dialogs/login_dialog.dart';
 import '../format.dart';
+import '../open_url.dart';
 import '../theme.dart';
 import '../widgets/page_header.dart';
 import '../widgets/panel.dart';
@@ -59,6 +61,7 @@ class SettingsPage extends StatelessWidget {
                 if (monitor.host != null) _NetworkPanel(host: monitor.host),
                 if (monitor.host != null) _ResourcesPanel(host: monitor.host),
                 const _NotHerePanel(),
+                _AboutPanel(version: settings.version),
               ];
               return ListView(
                 padding: EdgeInsets.fromLTRB(pad, 16, pad, 88),
@@ -365,6 +368,79 @@ class _ResourcesPanel extends StatelessWidget {
 }
 
 // ---- what is missing, and why ----------------------------------------------
+
+/// Which build this is, so a bug report can name it.
+class _AboutPanel extends StatelessWidget {
+  const _AboutPanel({required this.version});
+
+  final Future<AppVersion> version;
+
+  static const _repo = 'https://github.com/xi6th/sysdeck';
+
+  @override
+  Widget build(BuildContext context) {
+    return Panel(
+      title: 'About',
+      child: FutureBuilder<AppVersion>(
+        future: version,
+        builder: (context, snap) {
+          final v = snap.data;
+          final c = context.status;
+          final color = switch (v?.channel) {
+            ReleaseChannel.stable => c.ok,
+            ReleaseChannel.rc || ReleaseChannel.beta => c.warn,
+            ReleaseChannel.alpha || ReleaseChannel.dev => c.idle,
+            null => c.idle,
+          };
+          return Column(
+            children: [
+              SettingRow(
+                first: true,
+                label: 'Sysdeck',
+                help: v == null
+                    ? 'Reading the version…'
+                    : switch (v.channel) {
+                        ReleaseChannel.stable => 'A stable release.',
+                        ReleaseChannel.rc =>
+                          'A release candidate: nearly final, still being '
+                              'tested.',
+                        ReleaseChannel.beta =>
+                          'A beta: feature complete, may still have bugs.',
+                        ReleaseChannel.alpha =>
+                          'An alpha: early, expect rough edges.',
+                        ReleaseChannel.dev =>
+                          'Built from source, not from a release.',
+                      },
+                control: Wrap(
+                  spacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    SelectableText(
+                      v?.name ?? '…',
+                      style: context.text.titleMedium?.copyWith(
+                        fontFamily: 'Geist Mono',
+                      ),
+                    ),
+                    if (v != null) PillBadge(v.channel.label, color: color),
+                  ],
+                ),
+              ),
+              SettingRow(
+                label: 'Source and releases',
+                help: 'Free and open source under the MIT licence.',
+                control: OutlinedButton.icon(
+                  onPressed: () => openInBrowser(context, _repo),
+                  icon: const Icon(Icons.open_in_new, size: 18),
+                  label: const Text('GitHub'),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
 
 class _NotHerePanel extends StatelessWidget {
   const _NotHerePanel();

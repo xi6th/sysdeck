@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Builds dist/sysdeck_<version>_amd64.deb from the Linux release bundle.
+# The version comes from pubspec.yaml; pre-releases use ~ in the package version.
 # Usage: flutter build linux --release && tool/package_deb.sh
 set -euo pipefail
 PATH="$PATH:/sbin:/usr/sbin"  # ldconfig
@@ -8,7 +9,13 @@ cd "$(dirname "$0")/.."
 bundle=build/linux/x64/release/bundle
 [ -x "$bundle/systems" ] || { echo "Run: flutter build linux --release" >&2; exit 1; }
 
-version=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)
+# 1.2.0, or a pre-release such as 1.2.0-beta.1. The "+build" part is dropped.
+version=$(sed -n 's/^version: *\([^+ ]*\).*/\1/p' pubspec.yaml)
+[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)(\.[0-9]+)?)?$ ]] \
+  || { echo "pubspec.yaml version '$version' is not X.Y.Z or X.Y.Z-(alpha|beta|rc).N" >&2; exit 1; }
+# Debian sorts 1.2.0~beta.1 before 1.2.0, so a stable release upgrades a beta.
+# A "-" would sort it after.
+debversion=${version/-/\~}
 pkg=sysdeck
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
@@ -60,7 +67,7 @@ deps=$(
 size=$(du -sk "$stage/opt" "$stage/usr" | awk '{s+=$1} END {print s}')
 cat > "$stage/DEBIAN/control" <<CTL
 Package: $pkg
-Version: $version
+Version: $debversion
 Architecture: amd64
 Maintainer: The Sysdeck authors <noreply@localhost>
 Section: utils

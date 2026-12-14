@@ -20,7 +20,8 @@ body:
     id: version
     attributes:
       label: Sysdeck version
-      placeholder: "1.0.0 (.deb) or commit hash"
+      description: "Shown in Settings → About, with its channel (stable, beta, rc, alpha or dev)."
+      placeholder: "1.0.0 stable, 1.1.0-beta.2, or dev with a commit hash"
     validations:
       required: true
   - type: input

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../data/settings_store.dart';
 import '../models/app_settings.dart';
+import '../models/app_version.dart';
 import 'daemon_config_cubit.dart';
 import 'kube_cubit.dart';
 import 'monitor_cubit.dart';
@@ -12,12 +13,17 @@ import 'monitor_cubit.dart';
 /// The state is the [AppSettings] value itself. Equal states are not
 /// re-emitted, so listeners rebuild only when something really changed.
 class SettingsCubit extends Cubit<AppSettings> {
-  SettingsCubit(this.monitor, {this.store, this.kube, this.daemonConfig})
-    : super(
-        // Start from what the monitor was built with, so a test or caller
-        // that picked its own interval is not overridden by defaults.
-        AppSettings(refresh: monitor.interval, history: monitor.historyWindow),
-      );
+  SettingsCubit(
+    this.monitor, {
+    this.store,
+    this.kube,
+    this.daemonConfig,
+    this.versionLoader,
+  }) : super(
+         // Start from what the monitor was built with, so a test or caller
+         // that picked its own interval is not overridden by defaults.
+         AppSettings(refresh: monitor.interval, history: monitor.historyWindow),
+       );
 
   final MonitorCubit monitor;
 
@@ -28,6 +34,22 @@ class SettingsCubit extends Cubit<AppSettings> {
   /// those panels.
   final KubeCubit? kube;
   final DaemonConfigCubit? daemonConfig;
+
+  /// Reads the running build's version text. Null reports it as unknown.
+  final Future<String> Function()? versionLoader;
+
+  /// Which version of Sysdeck this is. Never fails: an unreadable version
+  /// is [AppVersion.unknown].
+  late final Future<AppVersion> version = _readVersion();
+
+  Future<AppVersion> _readVersion() async {
+    try {
+      final text = await versionLoader?.call();
+      return text == null ? AppVersion.unknown : AppVersion.parse(text);
+    } on Object {
+      return AppVersion.unknown;
+    }
+  }
 
   AppSettings get settings => state;
   ThemeMode get themeMode => state.themeMode;

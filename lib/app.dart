@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:package_info_plus/package_info_plus.dart';
+
 import 'data/cli_runner.dart';
 import 'data/page_store.dart';
 import 'data/daemon_config_file.dart';
@@ -37,6 +39,9 @@ import 'ui/connection_dialog.dart';
 import 'ui/dashboard_page.dart';
 import 'ui/theme.dart';
 
+Future<String> _packageVersion() async =>
+    (await PackageInfo.fromPlatform()).version;
+
 DockerApi defaultApiFactory(DockerEndpoint e) =>
     DockerClient(createTransport(e));
 
@@ -59,6 +64,7 @@ class SysdeckApp extends StatefulWidget {
     this.diskScanner,
     this.securitySource,
     this.logSource,
+    this.versionLoader = _packageVersion,
   });
 
   final ApiFactory apiFactory;
@@ -104,6 +110,9 @@ class SysdeckApp extends StatefulWidget {
   /// Replaceable for tests.
   final SecuritySource? securitySource;
   final LogSource? logSource;
+
+  /// Reads the app's version text; replaceable for tests.
+  final Future<String> Function() versionLoader;
 
   @override
   State<SysdeckApp> createState() => _SysdeckAppState();
@@ -151,6 +160,7 @@ class _SysdeckAppState extends State<SysdeckApp> {
       store: widget.settingsStore,
       kube: _kube,
       daemonConfig: _daemonConfig,
+      versionLoader: widget.versionLoader,
     );
     // Stop polling while the app is in the background.
     _lifecycle = AppLifecycleListener(
